@@ -21,9 +21,15 @@ jobs:
           packages: 'platform-tools'
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and build
-        run: sh ./gradlew -DlightSdk.toolOnly=true :tool:testDebugUnitTest :tool:assembleDebug --stacktrace
+        run: sh ./gradlew -DlightSdk.toolOnly=true :tool:testDebugUnitTest :tool:assembleDebug :tool:assembleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: budget-apk
           path: tool/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      # Light builds the release variant, so check that one too
+      - uses: actions/upload-artifact@v4
+        with:
+          name: budget-release-apk
+          path: tool/build/outputs/apk/release/*.apk
           if-no-files-found: error

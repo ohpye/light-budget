@@ -37,7 +37,7 @@ You need a Light Phone III on LightOS 610 or later, a computer and a USB cable.
 3. On the phone, set Settings > Developer > Allowed tools to **All tools**. Without this it installs but doesn't appear.
 4. Plug the phone in, install [adb](https://developer.android.com/tools/releases/platform-tools), and run:
    ```
-   adb install -r Budget-1.8.0.apk
+   adb install -r Budget-1.8.1.apk
    ```
 5. Find Budget in the menu. If you use folders, look in Settings > Toolbox.
 
@@ -85,8 +85,7 @@ Needs JDK 17 and the Android SDK.
 
 The file is written to `tool/build/outputs/apk/debug`. GitHub also builds every change: see the Actions tab.
 
-Everything specific to Budget is in `tool/`. The rest is [Light's SDK](https://github.com/lightphone/light-sdk) 0.4.2, which matches
-LightOS 610.
+Everything specific to Budget is in `tool/`. The rest is [Light's SDK](https://github.com/lightphone/light-sdk) 0.4.8.
 
 | File | What it does |
 | --- | --- |
