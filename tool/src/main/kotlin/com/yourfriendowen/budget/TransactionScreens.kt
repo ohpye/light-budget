@@ -27,7 +27,8 @@ class TransactionsScreen(activity: SealedLightActivity, private val ym: YearMont
         ) {
             if (month.txs.isEmpty()) ItemRow("No transactions yet")
             if (untracked.isNotEmpty()) {
-                Heading("To track", untracked.size.toString())
+                Heading("New", untracked.size.toString())
+                ItemRow("Go through them one by one", onClick = { navigateTo({ SortScreen(it, ym) }) })
                 if (suggestions.isNotEmpty()) {
                     ItemRow("Accept all suggestions", suggestions.size.toString(), onClick = { repo.acceptSuggestions(ym) })
                 }

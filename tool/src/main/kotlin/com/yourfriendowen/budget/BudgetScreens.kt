@@ -80,7 +80,7 @@ class HomeScreen(activity: SealedLightActivity) : BudgetScreen<Unit>(activity) {
                 align = TextAlign.Center,
             )
             if (month.untracked.isNotEmpty()) {
-                ItemRow("To track", month.untracked.size.toString(), onClick = { navigateTo({ TransactionsScreen(it, ym) }) })
+                ItemRow("New transactions", month.untracked.size.toString(), onClick = { navigateTo({ SortScreen(it, ym) }) })
             }
             LightText(
                 if (showPlanned) "SHOWING PLANNED" else "SHOWING REMAINING",

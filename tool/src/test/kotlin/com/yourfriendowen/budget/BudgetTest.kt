@@ -460,6 +460,32 @@ class BudgetTest {
         assertEquals(list, list.movedDown { it == "x" })
     }
 
+    @Test fun suggestionsCarryOverToASeparateBudgetByName() {
+        val r = repo(nov)
+        r.update(dec) { it.copy(groups = listOf(Group(name = "Other", lines = listOf(Line("x", "Rent"), Line("y", "FOOD"))))) }
+        r.saveTx(tx("2026-11-02", -20_00, "food", "ALDI"))
+        assertEquals("y", r.suggestLine(tx("2026-12-05", -30_00, payee = "ALDI"))?.id)
+        assertNull(r.suggestLine(tx("2026-12-05", -30_00, payee = "Someone new")))
+    }
+
+    @Test fun undoingAChoiceOrADelete() {
+        val r = repo()
+        bank("12/03/2026,ALDI,-20.00")
+        r.importWaitingFiles()
+        val tx = r.month(dec).untracked.single()
+        val before = r.month(dec)
+        r.saveTx(tx.copy(splits = listOf(Split("food", tx.amount))))
+        assertTrue(r.month(dec).untracked.isEmpty())
+        r.restoreTx(tx)
+        assertEquals(before, r.month(dec))
+        r.deleteTx(tx)
+        r.restoreTx(tx)
+        assertEquals(before, r.month(dec))
+        // it's still known, so importing the file again doesn't double it
+        bank("12/03/2026,ALDI,-20.00")
+        assertEquals(1, r.importWaitingFiles()!!.duplicates)
+    }
+
     @Test fun moneyFormat() {
         assertEquals("-$1,234,567.05", formatMoney(-1234567_05))
         assertEquals("$0.09", formatMoney(9))

@@ -91,6 +91,11 @@ class BudgetRepo(private val files: FileStore) {
         )
     }
 
+    /** Puts a transaction back as it was before it was changed or deleted. */
+    fun restoreTx(tx: Tx) = update(YearMonth.from(tx.date)) { m ->
+        m.copy(txs = m.txs.filterNot { it.id == tx.id } + tx, ignoredKeys = m.ignoredKeys - setOfNotNull(tx.importKey))
+    }
+
     /** The line most recently used for this merchant, if this month still has it. */
     fun suggestLine(tx: Tx): Line? {
         val month = month(YearMonth.from(tx.date))
@@ -99,7 +104,13 @@ class BudgetRepo(private val files: FileStore) {
             .filter { it.splits.size == 1 && it.id != tx.id && (it.amount < 0) == (tx.amount < 0) }
             .filter { payeeKey(it.payee) == key }
             .sortedByDescending { it.date }
-            .firstNotNullOfOrNull { month.line(it.splits.single().lineId) }
+            .firstNotNullOfOrNull { past ->
+                val id = past.splits.single().lineId
+                // Months set up separately have their own lines, so fall back to one with the same name.
+                month.line(id) ?: month(YearMonth.from(past.date)).line(id)?.let { old ->
+                    month.lines.find { it.name.equals(old.name, ignoreCase = true) }
+                }
+            }
     }
 
     @Synchronized

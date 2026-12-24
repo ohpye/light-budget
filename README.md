@@ -18,6 +18,7 @@ only to send it through your own Gmail.
 
 - **Monthly budget:** income, groups and lines, copied forward each month, with what is left to budget at the top
 - **Transactions:** add them by hand, split them between lines, or import a CSV file from your bank
+  and go through them one at a time
 - **Funds:** save up over several months toward a goal
 - **Debt payoff:** balances that go down as you pay, smallest first, with an estimated debt-free date
 - **Bill reminders** the day before, and a **paycheck plan** showing which bills each payday covers
@@ -36,7 +37,7 @@ You need a Light Phone III on LightOS 610 or later, a computer and a USB cable.
 3. On the phone, set Settings > Developer > Allowed tools to **All tools**. Without this it installs but doesn't appear.
 4. Plug the phone in, install [adb](https://developer.android.com/tools/releases/platform-tools), and run:
    ```
-   adb install -r Budget-1.7.2.apk
+   adb install -r Budget-1.8.0.apk
    ```
 5. Find Budget in the menu. If you use folders, look in Settings > Toolbox.
 
@@ -50,6 +51,10 @@ To update, install the new version the same way. Your budget stays. Don't uninst
 **Bank files.** Download a CSV from your bank. On the phone, start a budget for the months you want, then open Settings > Developer >
 Tool Manager. In your computer's browser choose Budget > Bank files and upload it. Rows already imported are skipped, and a row that
 matches something you typed in (same amount, within 5 days) is joined to it. The file is deleted from the phone once it is read.
+
+**New transactions.** Tap New transactions on the main screen to go through them one at a time. Each shows the line you used last for
+that merchant, then all your lines with what is left on them. Tap a line and the next one appears. You can also skip, split, delete
+or undo.
 
 **Debt payoff.** Menu > Debt payoff > Add a debt, then enter what you owe. Each payment you track brings the balance down. The
 smallest debt gets everything above the minimums, and when it is done its payment moves to the next. Balances don't grow with
