@@ -7,6 +7,13 @@ only to send it through your own Gmail.
 
 > **This is an early version.** It works, but few people have used it yet. Keep your own record of anything important.
 
+| | |
+| :---: | :---: |
+| <img src="docs/images/start.png" width="320" alt="A month with no budget yet, and a button to start one"> | <img src="docs/images/budget.png" width="320" alt="The main screen, with income, giving and savings lines for December 2026"> |
+| Start a month | Give every dollar a job |
+| <img src="docs/images/debt-snowball.png" width="320" alt="Example debts listed from smallest to largest, with a payoff date for each"> | <img src="docs/images/pin.png" width="320" alt="A number pad asking for a PIN"> |
+| Pay off the smallest debt first (example data) | Lock it with a PIN, if you want |
+
 ## What it does
 
 - **Monthly budget:** income, groups and lines, copied forward each month, with what is left to budget at the top
