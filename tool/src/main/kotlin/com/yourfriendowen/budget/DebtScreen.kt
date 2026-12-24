@@ -30,12 +30,12 @@ class DebtScreen(activity: SealedLightActivity, private val ym: YearMonth) : Bud
     override fun Content() {
         val months by repo.months.collectAsState()
         val month = months[ym]?.takeIf { it.hasBudget }
-        val snowball = months.snowball(ym)
+        val plan = months.payoffPlan(ym)
         Page(
-            "Debt snowball",
-            bottom = if (!snowball.changesPlan) emptyList() else listOf(LightBarButton.Text("USE THESE PAYMENTS") {
-                confirm("Change what ${ym.label()} plans for each debt to the snowball's payments? Together they come to ${formatMoney(snowball.debts.sumOf { it.payment })}.", "CHANGE") {
-                    repo.update(ym) { it.withSnowball(repo.months.value.snowball(ym)) }
+            "Debt payoff",
+            bottom = if (!plan.changesPlan) emptyList() else listOf(LightBarButton.Text("USE THESE PAYMENTS") {
+                confirm("Change what ${ym.label()} plans for each debt to these payments? Together they come to ${formatMoney(plan.debts.sumOf { it.payment })}.", "CHANGE") {
+                    repo.update(ym) { it.withPayoffPlan(repo.months.value.payoffPlan(ym)) }
                 }
             }),
         ) {
@@ -43,38 +43,38 @@ class DebtScreen(activity: SealedLightActivity, private val ym: YearMonth) : Bud
                 LightText("Start a budget for ${ym.label()} first.", LightTextVariant.Paragraph)
                 return@Page
             }
-            if (snowball.debts.isNotEmpty()) {
-                LightText(formatMoney(snowball.totalRemaining), LightTextVariant.Subtitle, Modifier.fillMaxWidth(), align = TextAlign.Center, maxLines = 1)
+            if (plan.debts.isNotEmpty()) {
+                LightText(formatMoney(plan.totalRemaining), LightTextVariant.Subtitle, Modifier.fillMaxWidth(), align = TextAlign.Center, maxLines = 1)
                 LightText(
-                    snowball.debtFreeBy?.let { "to go. Debt-free ${it.label()}" } ?: "to go. These payments don't cover the interest.",
+                    plan.debtFreeBy?.let { "to go. Debt-free ${it.label()}" } ?: "to go. These payments don't cover the interest.",
                     LightTextVariant.Detail, Modifier.fillMaxWidth(), align = TextAlign.Center, lighten = true,
                 )
                 Heading("Smallest first", "Left")
-                snowball.debts.forEach { debt ->
-                    val focus = if (debt === snowball.focus) "FOCUS · " else ""
+                plan.debts.forEach { debt ->
+                    val focus = if (debt === plan.focus) "FOCUS · " else ""
                     val status = when {
                         debt.remaining == 0L -> "Paid off!"
                         else -> "${focus}Pay ${formatMoney(debt.payment)}" + (debt.paidOffBy?.let { " · done ${it.shortLabel()}" } ?: "")
                     }
                     ItemRow(debt.line.name, formatMoney(debt.remaining), status, onClick = { open(debt.line) })
                 }
-                ItemRow("Each month", formatMoney(snowball.monthly), "When a debt is done, its payment moves to the next one.")
-            } else if (snowball.paidOff.isEmpty()) {
+                ItemRow("Each month", formatMoney(plan.monthly), "When a debt is done, its payment moves to the next one.")
+            } else if (plan.paidOff.isEmpty()) {
                 LightText(
                     "Add each debt and what you owe. Budget lines them up smallest first, and each payment you track brings the balance down.",
                     LightTextVariant.Paragraph,
                 )
             }
-            if (snowball.withoutBalance.isNotEmpty()) {
+            if (plan.withoutBalance.isNotEmpty()) {
                 Heading("Needs a balance")
-                snowball.withoutBalance.forEach { line -> ItemRow(line.name, onClick = { open(line) }) }
+                plan.withoutBalance.forEach { line -> ItemRow(line.name, onClick = { open(line) }) }
             }
-            if (snowball.paidOff.isNotEmpty()) {
+            if (plan.paidOff.isNotEmpty()) {
                 Heading("Paid off")
-                snowball.paidOff.forEach { line -> ItemRow(line.name, onClick = { open(line) }) }
+                plan.paidOff.forEach { line -> ItemRow(line.name, onClick = { open(line) }) }
             }
             ItemRow("Add a debt", onClick = { addDebt(month) })
-            if (snowball.debts.isNotEmpty()) {
+            if (plan.debts.isNotEmpty()) {
                 LightText(
                     "Dates count interest only for debts with a rate. Update a balance any time to match your statement.",
                     LightTextVariant.Superfine, Modifier.padding(vertical = 0.75f.gridUnitsAsDp()), lighten = true,

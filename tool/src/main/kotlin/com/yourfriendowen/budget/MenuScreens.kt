@@ -22,7 +22,7 @@ class MenuScreen(activity: SealedLightActivity, private val ym: YearMonth) : Bud
         val scope = rememberCoroutineScope()
         Page("Menu") {
             ItemRow("Paycheck plan", onClick = { navigateTo({ PaycheckScreen(it, ym) }) })
-            ItemRow("Debt snowball", onClick = { navigateTo({ DebtScreen(it, ym) }) })
+            ItemRow("Debt payoff", onClick = { navigateTo({ DebtScreen(it, ym) }) })
             ItemRow("Funds", onClick = { navigateTo({ FundsScreen(it, ym) }) })
             ItemRow("Reports", onClick = { navigateTo({ ReportScreen(it, ym) }) })
             ItemRow("Share a week", onClick = { navigateTo({ ShareScreen(it) }) })

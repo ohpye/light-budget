@@ -19,12 +19,12 @@ private fun Months.debtOwed(ym: YearMonth, lineId: String, countThisMonth: Boole
 fun Month.withDebtBalance(lineId: String, owedNow: Long): Month =
     mapLine(lineId) { it.copy(isDebt = true, isFund = false, debtStart = owedNow + actual(lineId)) }
 
-/** One debt in the snowball. [payment] is what the snowball puts toward it this month. */
-data class SnowballDebt(val line: Line, val remaining: Long, val payment: Long, val paidOffBy: YearMonth?)
+/** One debt in the payoff plan. [payment] is what the plan puts toward it this month. */
+data class PayoffDebt(val line: Line, val remaining: Long, val payment: Long, val paidOffBy: YearMonth?)
 
-data class Snowball(
+data class PayoffPlan(
     /** Smallest balance first. The first one that isn't finished gets everything above the minimums. */
-    val debts: List<SnowballDebt>,
+    val debts: List<PayoffDebt>,
     val paidOff: List<Line>,
     val withoutBalance: List<Line>,
     /** Everything planned for debt this month. It stays the same as debts are finished. */
@@ -33,9 +33,9 @@ data class Snowball(
     val debtFreeBy: YearMonth?,
 ) {
     val totalRemaining: Long get() = debts.sumOf { it.remaining }
-    val focus: SnowballDebt? get() = debts.find { it.remaining > 0 }
+    val focus: PayoffDebt? get() = debts.find { it.remaining > 0 }
 
-    /** Whether the month's plan is different from what the snowball would do. */
+    /** Whether the month's plan is different from what the payoff plan would do. */
     val changesPlan: Boolean get() = debts.any { it.payment != it.line.planned } || paidOff.any { it.planned > 0 }
 }
 
@@ -53,7 +53,7 @@ internal fun splitPayments(total: Long, debts: List<Pair<Long, Long>>): List<Lon
     return payments
 }
 
-fun Months.snowball(ym: YearMonth): Snowball {
+fun Months.payoffPlan(ym: YearMonth): PayoffPlan {
     val month = this[ym] ?: Month(ym)
     val (known, withoutBalance) = month.lines.filter { it.isDebt }.partition { debtRemaining(ym, it.id) != null }
     // Order by what was owed as the month began, so paying one down mid-month doesn't reshuffle the plan.
@@ -80,8 +80,8 @@ fun Months.snowball(ym: YearMonth): Snowball {
         // interest is outrunning the payments
         if (balances.any { it > 1_000_000_000_00L }) break
     }
-    return Snowball(
-        debts = order.mapIndexed { d, line -> SnowballDebt(line, debtRemaining(ym, line.id)!!, firstPayments[d], finished[d]) },
+    return PayoffPlan(
+        debts = order.mapIndexed { d, line -> PayoffDebt(line, debtRemaining(ym, line.id)!!, firstPayments[d], finished[d]) },
         paidOff = paidOff,
         withoutBalance = withoutBalance,
         monthly = monthly,
@@ -90,12 +90,12 @@ fun Months.snowball(ym: YearMonth): Snowball {
 }
 
 /**
- * Changes the month's planned payments to the snowball's. What was planned before becomes each
+ * Changes the month's planned payments to the payoff plan's. What was planned before becomes each
  * debt's minimum if none was set, so the extra can move on again later.
  */
-fun Month.withSnowball(snowball: Snowball): Month {
-    val paid = snowball.debts.fold(this) { m, debt ->
+fun Month.withPayoffPlan(plan: PayoffPlan): Month {
+    val paid = plan.debts.fold(this) { m, debt ->
         m.mapLine(debt.line.id) { it.copy(planned = debt.payment, debtMinimum = it.debtMinimum ?: it.planned) }
     }
-    return snowball.paidOff.fold(paid) { m, line -> m.mapLine(line.id) { it.copy(planned = 0) } }
+    return plan.paidOff.fold(paid) { m, line -> m.mapLine(line.id) { it.copy(planned = 0) } }
 }

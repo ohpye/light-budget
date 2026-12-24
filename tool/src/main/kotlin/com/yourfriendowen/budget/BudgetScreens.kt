@@ -73,7 +73,7 @@ class HomeScreen(activity: SealedLightActivity) : BudgetScreen<Unit>(activity) {
                     left > 0 -> "${formatMoney(left)} left to budget"
                     left < 0 -> "${formatMoney(-left)} over budget"
                     month.plannedIncome == 0L -> "Start with your income"
-                    else -> "Every dollar has a job"
+                    else -> "Everything is budgeted"
                 },
                 LightTextVariant.Paragraph,
                 Modifier.fillMaxWidth().padding(top = 0.75f.gridUnitsAsDp()),
@@ -116,9 +116,9 @@ class HomeScreen(activity: SealedLightActivity) : BudgetScreen<Unit>(activity) {
 
     private fun startBudget() {
         repo.startBudget(ym)
-        val done = repo.months.value.snowball(ym).paidOff.filter { it.planned > 0 }
+        val done = repo.months.value.payoffPlan(ym).paidOff.filter { it.planned > 0 }
         if (done.isNotEmpty()) {
-            App.message.value = "${done.joinToString(" and ") { it.name }} is paid off!\n\nOpen Debt snowball in the menu to move its ${formatMoney(done.sumOf { it.planned })} to the next debt."
+            App.message.value = "${done.joinToString(" and ") { it.name }} is paid off!\n\nOpen Debt payoff in the menu to move its ${formatMoney(done.sumOf { it.planned })} to the next debt."
         }
     }
 

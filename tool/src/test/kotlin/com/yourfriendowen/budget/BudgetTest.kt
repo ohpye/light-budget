@@ -391,9 +391,9 @@ class BudgetTest {
         assertEquals(r.months.value, BudgetRepo(files).months.value)
     }
 
-    @Test fun snowballRollsPaymentsToTheNextDebt() {
+    @Test fun payoffRollsPaymentsToTheNextDebt() {
         val r = debtRepo(nov)
-        val s = r.months.value.snowball(nov)
+        val s = r.months.value.payoffPlan(nov)
         assertEquals(listOf("small", "mid", "big"), s.debts.map { it.line.id })
         assertEquals(listOf("new"), s.withoutBalance.map { it.id })
         assertEquals(230_00L, s.monthly)
@@ -407,22 +407,22 @@ class BudgetTest {
         assertEquals(YearMonth.of(2027, 5), s.debtFreeBy)
 
         r.saveTx(tx("2026-11-05", -120_00, "small"))
-        assertEquals(listOf("small", "mid", "big"), r.months.value.snowball(nov).debts.map { it.line.id })
-        assertEquals("mid", r.months.value.snowball(nov).focus!!.line.id)
+        assertEquals(listOf("small", "mid", "big"), r.months.value.payoffPlan(nov).debts.map { it.line.id })
+        assertEquals("mid", r.months.value.payoffPlan(nov).focus!!.line.id)
         // paying more than is owed counts as finishing it, not as a bigger debt
         r.saveTx(tx("2026-11-06", -10_00, "small"))
-        assertEquals(listOf(50_00L, 80_00L, 100_00L), r.months.value.snowball(nov).debts.map { it.payment })
+        assertEquals(listOf(50_00L, 80_00L, 100_00L), r.months.value.payoffPlan(nov).debts.map { it.payment })
         r.startBudget(dec)
-        val next = r.months.value.snowball(dec)
+        val next = r.months.value.payoffPlan(dec)
         assertEquals(listOf("small"), next.paidOff.map { it.id })
         assertEquals(130_00L, next.debts[0].payment)
         assertTrue(next.changesPlan)
-        r.update(dec) { it.withSnowball(next) }
+        r.update(dec) { it.withPayoffPlan(next) }
         val m = r.month(dec)
         assertEquals(listOf(100_00L, 0L, 130_00L), listOf("big", "small", "mid").map { m.line(it)!!.planned })
         assertEquals(80_00L, m.line("mid")!!.debtMinimum)
-        assertTrue(!r.months.value.snowball(dec).changesPlan)
-        assertEquals(230_00L, r.months.value.snowball(dec).monthly)
+        assertTrue(!r.months.value.payoffPlan(dec).changesPlan)
+        assertEquals(230_00L, r.months.value.payoffPlan(dec).monthly)
     }
 
     @Test fun lastPaymentIsOnlyWhatIsOwed() {
@@ -435,7 +435,7 @@ class BudgetTest {
     @Test fun interestDelaysPayoffOrPreventsIt() {
         fun free(rate: Long, planned: Long) = mapOf(dec to Month(dec, listOf(Group("d", "Debt", lines = listOf(
             Line("a", "A", planned = planned, isDebt = true, debtStart = 1000_00, debtRate = rate),
-        ))))).snowball(dec).debtFreeBy
+        ))))).payoffPlan(dec).debtFreeBy
         assertEquals(dec.plusMonths(9), free(0, 100_00))
         // 2% a month on what is left, starting after the first payment, leaves 2.12 for a twelfth
         assertEquals(dec.plusMonths(11), free(24_00, 100_00))
